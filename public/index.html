@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SubScout — Instant Video Transcript Search & Notes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-left">
+      <div class="logo">
+        <span class="logo-mark" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+        </span>
+        <span class="logo-text">SubScout</span>
+        <span class="version-badge">v1.0</span>
+      </div>
+      <div id="headerBreadcrumb" class="breadcrumb hidden">
+        <span class="sep">/</span>
+        <span id="crumbTitle" class="crumb-title"></span>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div class="kbd-hint hidden" id="kbdHint">
+        <kbd>/</kbd> search <kbd>↑↓</kbd> navigate <kbd>Enter</kbd> jump
+      </div>
+      <button id="helpBtn" class="icon-pill-btn" title="How to use SubScout" aria-label="Help">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>
+        </svg>
+        <span>Help</span>
+      </button>
+      <button id="themeBtn" class="icon-pill-btn" title="Toggle dark/light theme" aria-label="Toggle theme">
+        <svg id="themeIconSun" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+        <svg id="themeIconMoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+      <button id="resetBtn" class="btn btn-ghost hidden">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        New Transcript
+      </button>
+    </div>
+  </header>
+
+  <main id="landingView" class="landing-view">
+    <div class="hero-copy">
+      <span class="eyebrow">TRANSCRIPT INTELLIGENCE WORKBENCH</span>
+      <h1>Search any video like code.<br/>Extract notes in seconds.</h1>
+      <p class="hero-sub">
+        Paste a YouTube lecture or drop an <code>.srt</code> / <code>.vtt</code> subtitle file.
+        SubScout indexes every line in-browser for zero-latency search, visual topic density,
+        and instant Markdown study exports.
+      </p>
+      <div class="hero-actions">
+        <button id="demoBtn" class="btn btn-outline-accent">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+          Try Sample Lecture (Instant Demo)
+        </button>
+        <span class="hero-note">No sign-up · No API keys · 3 MB local cap</span>
+      </div>
+    </div>
+
+    <div class="ingest-panel">
+      <div class="ingest-card">
+        <div class="ingest-section">
+          <label for="youtubeUrl" class="field-label">YouTube Video URL or ID</label>
+          <div class="url-bar">
+            <svg class="url-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <input
+              id="youtubeUrl"
+              type="text"
+              placeholder="https://youtu.be/... or 11-char ID"
+              autocomplete="off"
+            />
+            <button id="pasteUrlBtn" class="btn btn-ghost btn-sm" type="button" title="Paste URL from clipboard">Paste</button>
+            <button id="fetchBtn" class="btn btn-primary">Load</button>
+          </div>
+        </div>
+
+        <div class="divider"><span>OR DROP LOCAL SUBTITLES</span></div>
+
+        <label id="dropZone" class="drop-zone" for="fileInput">
+          <input id="fileInput" type="file" accept=".srt,.vtt,.txt" hidden />
+          <div class="drop-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <div class="drop-text">
+            <strong>Drag &amp; drop <code>.srt</code> or <code>.vtt</code></strong>
+            <span>or click to browse · max 3 MB</span>
+          </div>
+        </label>
+
+        <div id="statusBanner" class="status-banner hidden" role="status"></div>
+      </div>
+
+      <div class="feature-strip">
+        <div class="feat">
+          <strong>Client-Side Index</strong>
+          <span>Zero server latency per keystroke</span>
+        </div>
+        <div class="feat">
+          <strong>Density Heatmap</strong>
+          <span>Spot topic clusters at a glance</span>
+        </div>
+        <div class="feat">
+          <strong>Markdown Export</strong>
+          <span>Ready for Notion &amp; Obsidian</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section id="workbench" class="workbench hidden">
+    <div class="command-bar">
+      <div class="search-box">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Search keywords, definitions, or phrases..."
+          autocomplete="off"
+        />
+        <span id="matchCounter" class="match-counter mono">0 matches</span>
+        <button id="clearSearchBtn" class="icon-btn hidden" aria-label="Clear search">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="quickChips" class="quick-chips hidden" aria-label="Suggested keywords"></div>
+
+      <div class="metrics-row">
+        <div class="metric-chip"><span class="metric-label">Duration</span><strong id="metaDuration" class="mono">00:00</strong></div>
+        <div class="metric-chip"><span class="metric-label">Segments</span><strong id="metaSegments" class="mono">0</strong></div>
+        <div class="metric-chip"><span class="metric-label">Words</span><strong id="metaWords" class="mono">0</strong></div>
+        <div class="heatmap-inline">
+          <span class="mono time-edge">00:00</span>
+          <div id="heatmapBars" class="heatmap-bars" title="Topic density across video timeline"></div>
+          <span id="timelineEnd" class="mono time-edge">00:00</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="studioGrid" class="studio-grid">
+      <aside id="playerPane" class="pane player-pane">
+        <div class="pane-header">
+          <span>Source Video</span>
+          <span id="sourceBadge" class="source-badge">YouTube</span>
+        </div>
+        <div id="playerWrap" class="player-wrap"></div>
+        <div id="fileSourceCard" class="file-source-card hidden">
+          <div class="file-icon-box">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          <div>
+            <strong id="fileSourceName">Subtitle File</strong>
+            <p>Offline transcript mode. Click any timestamp to copy it, or check lines to build notes.</p>
+          </div>
+        </div>
+        <div class="tips-box">
+          <strong>Shortcuts</strong>
+          <ul>
+            <li><kbd>/</kbd> Focus search bar</li>
+            <li><kbd>↑</kbd> <kbd>↓</kbd> Move through matches</li>
+            <li><kbd>Enter</kbd> Jump / copy timestamp</li>
+            <li><kbd>Esc</kbd> Clear search filter</li>
+          </ul>
+        </div>
+      </aside>
+
+      <div class="pane results-pane">
+        <div class="pane-header">
+          <span id="resultsHeading">Transcript Lines</span>
+          <div class="header-tools">
+            <div class="font-controls" role="group" aria-label="Adjust transcript text size">
+              <button id="fontDownBtn" class="tiny-btn" type="button" title="Decrease text size">A-</button>
+              <button id="fontUpBtn" class="tiny-btn" type="button" title="Increase text size">A+</button>
+            </div>
+            <button id="selectAllVisibleBtn" class="link-btn">Select all visible</button>
+          </div>
+        </div>
+        <div id="resultsList" class="results-list"></div>
+        <div id="emptyState" class="empty-state hidden">
+          <strong>No matches found</strong>
+          <p>Try a shorter root word (e.g. <code>func</code> instead of <code>functions</code>) or clear the filter.</p>
+        </div>
+      </div>
+
+      <aside class="pane notes-pane">
+        <div class="pane-header">
+          <span>Selected Notes <strong id="selectedCountBadge" class="count-pill">0</strong></span>
+          <button id="clearNotesBtn" class="link-btn danger-link hidden">Clear</button>
+        </div>
+        <div id="notesEmpty" class="notes-empty">
+          Check the box on any transcript card to pin it here and export clean Markdown study notes.
+        </div>
+        <div id="notesList" class="notes-list"></div>
+        <div class="notes-footer">
+          <button id="copyNotesBtn" class="btn btn-primary btn-full" disabled>Copy as Markdown</button>
+          <button id="downloadNotesBtn" class="btn btn-secondary btn-full" disabled>Download .md</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Help Modal -->
+  <div id="helpModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="helpTitle">How to use SubScout</h2>
+          <p>Search video transcripts and turn timestamps into clean study notes.</p>
+        </div>
+        <button id="closeHelpBtn" class="icon-btn" aria-label="Close help">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="help-steps">
+          <div class="help-step">
+            <span class="step-num">1</span>
+            <div>
+              <strong>Load a source</strong>
+              <p>Paste a YouTube URL/ID, drag &amp; drop an <code>.srt</code> or <code>.vtt</code> file (max 3 MB), or click <em>Try Sample Lecture</em>.</p>
+            </div>
+          </div>
+          <div class="help-step">
+            <span class="step-num">2</span>
+            <div>
+              <strong>Search &amp; jump</strong>
+              <p>Type any keyword for instant filtering. Use the amber heatmap bars to spot dense sections and click any timestamp to jump.</p>
+            </div>
+          </div>
+          <div class="help-step">
+            <span class="step-num">3</span>
+            <div>
+              <strong>Export notes</strong>
+              <p>Check the box on any matching line to pin it in the right drawer, then copy or download clean Markdown for Notion/Obsidian.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="help-shortcuts">
+          <span><kbd>/</kbd> Search</span>
+          <span><kbd>↑</kbd> <kbd>↓</kbd> Navigate</span>
+          <span><kbd>Enter</kbd> Jump / Copy</span>
+          <span><kbd>Esc</kbd> Clear / Close</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
