@@ -2,7 +2,7 @@
 
 SubScout turns long YouTube lectures and local subtitle files (`.srt` / `.vtt`) into an instant, searchable study workbench. Load a video, search any keyword with zero server latency, spot dense topic clusters on a visual heatmap, and export timestamped Markdown notes for Notion or Obsidian.
 
-**Live Demo:** https://subscout-sand.vercel.app/  
+**Live Demo:** https://subscout-sand.vercel.app  
 **Repository:** https://github.com/SARTHAKx07/subscout
 
 ---
